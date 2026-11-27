@@ -1,0 +1,14 @@
+# Gatekeeper run budgets (hard caps, enforced by the policy engine).
+[agentware]
+track = "inbox-calendar"
+
+[budgets]
+max_steps = 200
+max_wall_seconds = 900
+max_llm_calls = 40
+max_items = 50
+
+[paths]
+corpus = "data/corpus.json"
+out_dir = "out"
+audit_file = "audit.jsonl"

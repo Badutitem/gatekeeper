@@ -1,0 +1,7 @@
+# Run outputs (gitignored per BUILD-SPEC: out/ holds live state).
+out/
+# Local config (never commit real keys).
+.env
+# Python bytecode.
+__pycache__/
+*.pyc

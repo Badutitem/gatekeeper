@@ -112,11 +112,13 @@ class TestLoadConfig(unittest.TestCase):
         self.assertEqual(cfg.paths.corpus, "data/corpus.json")
 
     def test_env_file_sets_mode_and_llm(self):
-        env = "GATEKEEPER_MODE=live\nLLM_PROVIDER=acme\nLLM_API_KEY=sk-x\n"
+        # Live was refused at config load (Phase 1): the .env file may
+        # still carry provider/key fields, but the mode must be mock.
+        env = "GATEKEEPER_MODE=mock\nLLM_PROVIDER=acme\nLLM_API_KEY=sk-x\n"
         with tempfile.TemporaryDirectory() as tmp:
             self._write_root(tmp, env=env)
             cfg = load_config(tmp, env={})
-        self.assertEqual(cfg.mode, "live")
+        self.assertEqual(cfg.mode, "mock")
         self.assertEqual(cfg.llm_provider, "acme")
         self.assertEqual(cfg.llm_api_key, "sk-x")
 

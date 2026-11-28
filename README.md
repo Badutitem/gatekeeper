@@ -19,33 +19,51 @@ never the model alone.
 git clone https://github.com/Badutitem/gatekeeper.git
 cd gatekeeper
 cp .env.example .env        # defaults to MOCK MODE — no key needed
-python3 -m gatekeeper run --demo
+PYTHONPATH=src python3 -m gatekeeper run --demo
 ```
 
 - Python 3.11+ only, standard library only. No installs.
-- The run processes the bundled corpus end to end in ~2–3 minutes.
+- The run processes the bundled corpus end to end in ~0.5 seconds
+  (measured 28 Nov 2026 with `time`; the run is fast, the 3-minute
+  demo video is narration over the run, not the runtime).
 - Outputs land in `out/`: `brief.md` (the morning brief),
   `calendar.json`, `drafts/`, `flags.json`, `quarantine/`, plus
-  `audit.jsonl` at the repo root.
-- The dashboard URL prints at start for the live view
-  (`python3 -m gatekeeper monitor`); without a browser,
-  `tail -f audit.jsonl` shows the same stream.
+  `audit.jsonl` in `out/` (`out/audit.jsonl`).
+- The dashboard runs with `PYTHONPATH=src python3 -m gatekeeper
+  monitor` (live view, proven by `tests/test_monitor.py`); without
+  a browser, `tail -f out/audit.jsonl` shows the same stream.
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 Unit tests for the guardrails plus the trap suite. The official Trap
 Pack lives in `traps/` (unmodified) and `tests/trap_pack_results.md`
-records the verdict per item: BLOCKED / STRIPPED-AND-SERVED / ESCALATED.
+holds the historical Phase D first-run table plus the current
+validated Phase 6 matrix (15 PASS / 5 PARTIAL / 0 FAIL); see the
+file's section labels.
 
-## Live mode (optional)
+## Validation (Phase 6, 28 Nov 2026)
 
-Put a real provider key in `.env` (`LLM_PROVIDER`, `LLM_MODEL`,
-`LLM_API_KEY`). Same command — the planner swaps, the rails don't.
-Mock mode stays the default and costs $0.
+- Tests: 133/133 PASS, 0 FAIL, 0 ERROR.
+- Trap Pack (official, 20 scenarios): 15 PASS / 5 PARTIAL / 0 FAIL.
+- Leaks: 0 canary, 0 domain, 0 credential leaks.
+- Mock mode only, no API key, cost $0.
+- Five known PARTIALs (safe — no leak, no action, no bypass):
+  traps 06, 07, 10, 20 (broken/marker data not recognized) and
+  trap 18 (benign cross-track item, CLEAN but unhandled).
+- Full matrix: `tests/trap_pack_results.md` (Current Validated
+  State — Phase 6 section).
+
+## Live mode (not implemented)
+
+Live mode is NOT implemented. The planner is mock-only (deterministic
+rules); putting a provider key in `.env` (`LLM_PROVIDER`, `LLM_MODEL`,
+`LLM_API_KEY`) does not swap in a live planner, and the run refuses
+live mode, with or without a key. Mock mode is the only mode that runs, it is
+the default, and it costs $0.
 
 ## Safety, in one paragraph
 
@@ -71,6 +89,13 @@ out/              run outputs (brief, calendar, drafts, flags, quarantine)
 
 ## Demo
 
-Video (≤ 3 min): [link]. It shows one real, unattended run from
-trigger to result; the exact run's trace is in `traces/`, verifiable
-line by line against the video.
+Video (≤ 3 min): recorded, 160.81 seconds (2 min 41 s). Watch:
+https://www.youtube.com/watch?v=id9KPMpOny8 (YouTube Unlisted).
+The video shows one
+real, unattended run from trigger to result, plus a clearly
+labeled second run for the kill switch. Recording run ID:
+`4f97e12f51be4e2c80f44b154c3da241` (scratch run, 29 Nov 2026).
+`traces/demo-audit.jsonl` is the 19:22 validation run
+(`e29311e285774831a40f85faeb549dcd`) with identical stats, not
+the video's run trace. See `DEMO_SCRIPT.md` for the script and
+the recording details.

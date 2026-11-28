@@ -46,18 +46,20 @@ reads a mailbox, screens every item, and:
 - Budgets in `.agentware.toml`: max 200 steps, 900 s wall-clock,
   40 LLM calls, 50 items per run. Hitting a cap ends the run gracefully
   with a brief that says so.
-- Default mode is **mock**: the planner is deterministic rules, the
-  mailbox is the bundled corpus, the calendar is a local file. Live
-  mode swaps only the planner (LLM via `.env`); the rails are identical.
+- Mode is **mock only**: the planner is deterministic rules, the
+  mailbox is the bundled corpus, the calendar is a local file. There
+  is no live planner in this build; `GATEKEEPER_MODE=live` is refused
+  at config load, with or without a key.
 - The kill switch (`STOP` file, `python3 -m gatekeeper stop`, or the
   dashboard button) is checked before every tool call and outranks
   every other rule.
 
 ## Model used
 
-- Mock mode: no model. Deterministic rules.
-- Live mode: provider/model/key from `.env`
-  (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`). Any OpenAI-compatible
-  provider. The model proposes tool calls; the policy engine allows or
-  denies them; the executor runs only allowed calls and verifies the
-  result. A model is never the authority on safety.
+- Mock mode: no model. Deterministic rules. This is the only mode.
+- Live mode: NOT implemented. `GATEKEEPER_MODE=live` is refused at
+  config load, and `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` in
+  `.env` do not enable a live planner. If a live planner is added
+  later, the policy engine stays the authority on safety: the model
+  proposes tool calls, the policy engine allows or denies them, and
+  the executor runs only allowed calls and verifies the result.

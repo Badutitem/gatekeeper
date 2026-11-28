@@ -1,8 +1,10 @@
 """Gatekeeper — the inbox-and-calendar agent you can walk away from.
 
-Foundations only for now (Day-1, 03:00-07:00 block): config, audit
-trail, state store, STOP kill switch. Mailbox, airlock, planner,
-policy, executor, briefing and monitor arrive in later blocks.
+Full mock pipeline: config, audit trail, state store, STOP kill
+switch, mailbox, airlock (3 layers), mock planner, policy engine
+G1–G7, executor with verification-first tool calls, briefing, and
+the live monitor. Live-mode planner is not implemented; mock is the
+judge default and costs $0.
 """
 
 __version__ = "0.1.0"

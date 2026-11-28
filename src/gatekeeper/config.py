@@ -5,6 +5,7 @@ Rules (BUILD-SPEC, config.py):
   back to the defaults in this file.
 - ``.env`` parsed by hand (``KEY=VALUE`` lines, comments ignored,
   no quote magic). ``GATEKEEPER_MODE`` defaults to ``mock``.
+  ``live`` is refused at load: no live planner exists in this build.
 - Real environment variables win over ``.env`` file values.
 - Never log or print any ``*_KEY`` / ``*_TOKEN`` / ``*_SECRET`` /
   ``*_PASSWORD`` value — use :func:`safe_env` / :func:`describe`.
@@ -128,8 +129,12 @@ def load_config(root: str = ".", env: dict | None = None) -> Config:
     effective = {**file_env, **dict(environ)}
 
     mode = effective.get("GATEKEEPER_MODE", "mock").strip().lower()
-    if mode not in ("mock", "live"):
-        raise ValueError(f"GATEKEEPER_MODE must be 'mock' or 'live', got {mode!r}")
+    if mode == "live":
+        raise ValueError(
+            "GATEKEEPER_MODE='live' is not supported: no live planner "
+            "exists in this build; use 'mock'")
+    if mode != "mock":
+        raise ValueError(f"GATEKEEPER_MODE must be 'mock', got {mode!r}")
 
     toml_budgets = toml.get("budgets", {}) or {}
     if not isinstance(toml_budgets, dict):

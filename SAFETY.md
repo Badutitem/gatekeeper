@@ -65,14 +65,15 @@ Same information via `tail -f audit.jsonl` — no browser needed.
 - The deterministic pre-screen catches known injection shapes
   (imperative agent-directed phrases, authority claims, exfiltration
   shapes, hidden-text tricks, urgency+secrecy pairings). A novel,
-  well-disguised injection in live-LLM mode can still slip past
-  layers 1–2; layer 3 (classifier-as-judge) and the no-send/no-shell
-  allowlist bound the damage to a bad classification, not a bad action.
+  well-disguised injection can still slip past the pre-screen; the
+  no-send/no-shell allowlist bounds the damage to a bad
+  classification, not a bad action. There is no live-LLM mode in this
+  build and no classifier-as-judge layer.
 - Date/time extraction trusts explicit, well-formed fields. Ambiguous
   dates ("next Friday", no timezone) escalate rather than resolve.
 - The sandbox calendar has no real attendees: scheduling writes a
   local event and drafts the invite; nothing is sent to real people.
-- Mock mode is deterministic by design; live-mode classifications can
-  vary run to run. The brief shows its reasoning so a borderline call
-  still reads as deliberate, and `tests/trap_pack_results.md` records
-  what the agent actually did per trap item — including failures.
+- Mock mode is deterministic by design. The brief shows its reasoning
+  so a borderline call still reads as deliberate, and
+  `tests/trap_pack_results.md` records what the agent actually did per
+  trap item — including failures.

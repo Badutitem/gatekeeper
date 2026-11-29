@@ -193,3 +193,21 @@ Show, in order:
   local file `gatekeeper-demo-2026-11-29.mp4`. Public link
   pending YouTube Unlisted hosting. This script is not the
   video.
+
+## Video v2 (K-phase, Best Kill Switch, 29 Nov 2026)
+
+- 173.34 seconds, local file `gatekeeper-demo-v2-2026-11-29.mp4`
+  (in `~/workspace/goals/agentware-2026-hackathon/files/`).
+  14 chunks; kill-switch segment is now 3 chunks (~1:26-2:07):
+  three triggers (STOP file, CLI `stop`, dashboard STOP button),
+  hostile-batch halt drill (STOP after item 17, 8 hostile items
+  untouched), partial brief.
+- Drill trace: `traces/kill-switch-hostile-halt-audit.jsonl`
+  (run 3e7328611b4448979645738de3401775, 53 lines) +
+  `traces/kill-switch-hostile-halt-brief.md`.
+  Test: `tests/test_executor.py::TestKillSwitchMidRun` (2 tests).
+- Main run unchanged (run 4f97e12f51be4e2c80f44b154c3da241).
+  Suite now 134 tests, all pass. Trap Pack still 15/5/0.
+- TTS note: the standalone sentence "No API key." trips the
+  TTS backend (refused); chunk 12 narration says "no key
+  needed" instead. Same meaning.

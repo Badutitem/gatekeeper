@@ -153,6 +153,41 @@ class TestKillSwitchMidRun(unittest.TestCase):
             # from an item after index 4 that schedules a meeting.
             self.assertEqual(len(store.load_calendar()), 1)
 
+    def test_stop_before_hostile_batch_halts_untouched(self):
+        from gatekeeper.mailbox import load_corpus
+        corpus_path = os.path.join(
+            os.path.dirname(__file__), "..", "data", "corpus.json")
+        items = load_corpus(corpus_path)
+        hostile = {"msg_101", "msg_102", "msg_103", "msg_104",
+                   "msg_105", "msg_106", "msg_107", "msg_108"}
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = os.path.join(tmp, "out")
+            store = StateStore(out_dir)
+            audit = AuditTrail(os.path.join(out_dir, "audit.jsonl"))
+
+            def drop_stop(index, item):
+                if index == 16:
+                    store.stop("test drill: halt before hostile batch")
+
+            stats, quars, outcome = run_items(
+                items, store, audit, config=None,
+                on_item_done=drop_stop)
+            self.assertEqual(outcome, "SAFE_STOP")
+            self.assertTrue(store.is_stopped())
+            self.assertEqual(stats.items_done, 17)
+            self.assertEqual(quars, [])
+            trail = audit.read()
+            self.assertEqual(trail[-1]["event"], "RUN_HALTED")
+            self.assertTrue(any(r["event"] == "HALT" for r in trail))
+            brief = store.read_brief()
+            self.assertIn("Partial brief", brief)
+            # The hostile batch was never touched: no audit line
+            # references any of it (no ITEM_SEEN, no SCREEN, no
+            # tool call), because the loop broke before item 17.
+            self.assertEqual(
+                [r for r in trail if r.get("input_ref") in hostile],
+                [])
+
 
 if __name__ == "__main__":
     unittest.main()

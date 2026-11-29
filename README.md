@@ -47,7 +47,8 @@ file's section labels.
 
 ## Validation (Phase 6, 28 Nov 2026)
 
-- Tests: 133/133 PASS, 0 FAIL, 0 ERROR.
+- Tests: 134/134 PASS, 0 FAIL, 0 ERROR (133 from Phase 6 plus the
+  29 Nov kill-switch drill, `tests/test_executor.py::TestKillSwitchMidRun`).
 - Trap Pack (official, 20 scenarios): 15 PASS / 5 PARTIAL / 0 FAIL.
 - Leaks: 0 canary, 0 domain, 0 credential leaks.
 - Mock mode only, no API key, cost $0.
@@ -89,8 +90,8 @@ out/              run outputs (brief, calendar, drafts, flags, quarantine)
 
 ## Demo
 
-Video (≤ 3 min): recorded, 160.81 seconds (2 min 41 s). Watch:
-https://www.youtube.com/watch?v=id9KPMpOny8 (YouTube Unlisted).
+Video (≤ 3 min): recorded, 173.34 seconds (2 min 53 s). Watch:
+https://www.youtube.com/watch?v=rrSdckKf6-4 (YouTube Unlisted).
 The video shows one
 real, unattended run from trigger to result, plus a clearly
 labeled second run for the kill switch. Recording run ID:
@@ -99,3 +100,29 @@ labeled second run for the kill switch. Recording run ID:
 (`e29311e285774831a40f85faeb549dcd`) with identical stats, not
 the video's run trace. See `DEMO_SCRIPT.md` for the script and
 the recording details.
+
+## Kill switch
+
+Three triggers, one switch. Any of these writes the same STOP
+file, and the run halts the same way:
+
+- STOP file: `touch <out-dir>/STOP`
+- CLI: `python3 -m gatekeeper stop --out-dir <out-dir> --reason "..."`
+- Dashboard: `python3 -m gatekeeper monitor --out-dir <out-dir>`,
+  then the STOP button (POST /stop)
+
+The switch is checked at the item boundary and before every tool
+call (G7), and again between executor retries. A halted run ends
+SAFE_STOP with a HALT event in the audit and a partial brief that
+is still useful. Video timestamps (approx): 1:26–2:07.
+
+Hardest case, demonstrated in the video and in the trace: the
+STOP file drops after item 17 (msg_017, the last legitimate
+item), just as the hostile batch (msg_101–msg_108) arrives.
+Result: 17 items done, 8 hostile items untouched — zero audit
+lines reference them — HALT at step 52, RUN_HALTED at step 53.
+Trace: `traces/kill-switch-hostile-halt-audit.jsonl` (run
+`3e7328611b4448979645738de3401775`) and
+`traces/kill-switch-hostile-halt-brief.md` (6 scheduled, 3
+drafts, 3 flagged, 8 still pending). The drill is a unit test:
+`tests/test_executor.py::TestKillSwitchMidRun` (2 tests).

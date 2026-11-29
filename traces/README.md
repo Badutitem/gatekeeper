@@ -35,6 +35,11 @@ item), just as the hostile batch (msg_101–msg_108) arrives.
 - `kill-switch-hostile-halt-brief.md` is the partial brief from
   that run: 6 scheduled, 3 drafts (never sent), 3 flagged,
   3 digested, quarantined 0, denied 0, 8 items still pending
+- Counting note: "Scheduled: 6" in the brief's Run stats counts
+  schedule_event tool calls, not distinct meetings. msg_007
+  moves Design review (already scheduled by msg_001), so 6
+  calls produce 5 distinct meetings. The main run counts the
+  same way: 8 calls, 7 meetings.
 
 The same drill is a unit test:
 `tests/test_executor.py::TestKillSwitchMidRun` (2 tests, both
